@@ -390,7 +390,10 @@ SELECT DISTINCT C.Name
 FROM Customer019 C
 JOIN Orders019 O
 ON C.CustomerID = O.CustomerID
-WHERE O.TotalAmount > 500;
+WHERE O.TotalAmount > (
+    SELECT AVG(TotalAmount)
+    FROM Orders019
+);
 
 SELECT ProductName
 FROM Product019
