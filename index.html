@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SQL Programs - File Explorer</title>
+<style>
+:root{--bg:#f3f3f3;--panel:#fff;--line:#e5e5e5;--text:#202020;--muted:#666;--blue:#0878d1;--hover:#eaf3fb}
+*{box-sizing:border-box}body{margin:0;font-family:"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--text);height:100vh;overflow:hidden}
+.titlebar{height:42px;background:#fff;display:flex;align-items:center;padding:0 16px;gap:10px;border-bottom:1px solid var(--line);font-size:13px}
+.appicon{width:18px;height:18px;background:linear-gradient(135deg,#1597e5 50%,#6cc5f5 50%);border-radius:3px}
+.window-controls{margin-left:auto;display:flex;gap:28px;color:#444}
+.toolbar{height:48px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 18px;gap:18px}
+.navbtn{border:0;background:transparent;font-size:18px;color:#555;cursor:pointer;padding:5px 8px;border-radius:5px}.navbtn:hover{background:#eee}
+.address{height:31px;border:1px solid #d7d7d7;border-radius:4px;display:flex;align-items:center;padding:0 12px;gap:9px;flex:1;max-width:650px;font-size:13px;color:#444}
+.search{margin-left:auto;border:1px solid #d7d7d7;border-radius:4px;height:31px;padding:0 12px;width:230px;font:13px "Segoe UI"}
+.layout{display:flex;height:calc(100vh - 90px)}
+.sidebar{width:225px;background:#f8f8f8;border-right:1px solid var(--line);padding:14px 9px;flex-shrink:0}
+.sidehead{font-size:11px;color:#777;text-transform:uppercase;letter-spacing:.6px;padding:8px 12px}
+.sideitem{display:flex;align-items:center;gap:11px;padding:9px 12px;border-radius:5px;font-size:13px;cursor:pointer}.sideitem:hover,.sideitem.active{background:#e5f1fb}.sideitem .ico{width:18px;text-align:center;font-size:16px}
+.main{flex:1;display:flex;flex-direction:column;min-width:0;background:#fff}
+.crumb{height:43px;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 22px;font-size:13px;color:#555;gap:9px}
+.content{display:flex;flex:1;min-height:0}
+.filepane{width:340px;border-right:1px solid var(--line);overflow:auto;padding:14px 10px}
+.pane-title{font-size:12px;color:#666;padding:5px 10px 12px}
+.file{display:flex;align-items:center;gap:12px;padding:10px;border-radius:5px;cursor:pointer;font-size:13px}
+.file:hover{background:#f2f6fa}.file.active{background:#e4f1fb;outline:1px solid #c8e2f7}
+.fileicon{font-size:23px;width:28px;text-align:center}.file small{display:block;color:#777;font-size:11px;margin-top:3px}
+.editor{flex:1;min-width:0;display:flex;flex-direction:column;background:#fff}
+.editor-head{height:48px;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 18px;gap:10px;font-size:13px}
+.sqltag{font-size:10px;background:#e8f2fc;color:#1769aa;padding:3px 6px;border-radius:3px;font-weight:700}
+.copy{margin-left:auto;background:#0878d1;color:white;border:0;border-radius:4px;padding:8px 14px;font:13px "Segoe UI";cursor:pointer}.copy:hover{background:#006cbd}
+.codewrap{overflow:auto;flex:1;background:#fff;padding:16px 0}
+.code{display:grid;grid-template-columns:54px 1fr;font:13px/1.65 Consolas,"Courier New",monospace;white-space:pre;min-width:max-content;padding-right:28px}
+.ln{color:#999;text-align:right;padding-right:16px;user-select:none;border-right:1px solid #eee;margin-right:16px}
+.codecontent{color:#24292f}.kw{color:#0000c0;font-weight:600}.str{color:#a31515}.num{color:#098658}.com{color:#008000}
+.status{height:27px;border-top:1px solid var(--line);display:flex;align-items:center;padding:0 16px;color:#666;font-size:11px;gap:18px}
+.empty{padding:50px 30px;text-align:center;color:#777;font-size:14px}
+@media(max-width:760px){.sidebar{display:none}.filepane{width:150px}.file{font-size:11px;padding:8px 4px}.fileicon{font-size:18px;width:20px}.search{width:130px}.address{max-width:none}.editor-head{padding:0 9px}.code{font-size:11px}}
+</style>
+</head>
+<body>
+<div class="titlebar"><div class="appicon"></div><span>SQL Programs</span><div class="window-controls"><span>—</span><span>□</span><span>×</span></div></div>
+<div class="toolbar">
+<button class="navbtn" title="Back">‹</button><button class="navbtn" title="Forward">›</button><button class="navbtn" title="Up">↑</button>
+<div class="address"><span>🖥️</span><span>This PC</span><span>›</span><span>Documents</span><span>›</span><b>SQL Programs</b></div>
+<input class="search" id="search" placeholder="Search SQL Programs">
+</div>
+<div class="layout">
+<aside class="sidebar">
+<div class="sidehead">Quick access</div>
+<div class="sideitem"><span class="ico">🏠</span>Home</div><div class="sideitem"><span class="ico">🖥️</span>Desktop</div><div class="sideitem"><span class="ico">📥</span>Downloads</div><div class="sideitem"><span class="ico">📄</span>Documents</div>
+<div class="sidehead" style="margin-top:18px">This PC</div><div class="sideitem"><span class="ico">💽</span>Local Disk (C:)</div><div class="sideitem"><span class="ico">💾</span>Local Disk (D:)</div>
+<div class="sidehead" style="margin-top:18px">Folders</div><div class="sideitem active"><span class="ico">📁</span>SQL Programs</div>
+</aside>
+<main class="main">
+<div class="crumb">📁 &nbsp; SQL Programs &nbsp; › &nbsp; <span id="crumbname">01_Library_Management</span></div>
+<div class="content">
+<section class="filepane"><div class="pane-title">NAME <span style="float:right">DATE MODIFIED</span></div><div id="filelist"></div></section>
+<section class="editor">
+<div class="editor-head"><span class="sqltag">SQL</span><b id="filename">01_Library_Management.sql</b><button class="copy" id="copy">▢ Copy code</button></div>
+<div class="codewrap" id="codewrap"><div class="code" id="code"></div></div>
+<div class="status"><span id="lines">0 lines</span><span>SQL Source File</span><span style="margin-left:auto">UTF-8</span><span>Ready</span></div>
+</section>
+</div>
+</main>
+</div>
+<script>
+const programs = [
+{name:"01_Library_Management",file:"01_Library_Management.sql",code:`CREATE DATABASE Library_Management_System;
+USE Library_Management_System;
+
+CREATE TABLE Students (
+    StudentID INT PRIMARY KEY,
+    StudentName VARCHAR(100) NOT NULL,
+    Department VARCHAR(50) NOT NULL,
+    Email VARCHAR(100) NOT NULL UNIQUE,
+    YearOfStudy INT NOT NULL
+);
+
+CREATE TABLE Staff (
+    StaffID INT PRIMARY KEY,
+    StaffName VARCHAR(100) NOT NULL,
+    StaffPos VARCHAR(50) NOT NULL,
+    StaffPh VARCHAR(15) NOT NULL
+);
+
+CREATE TABLE Books (
+    ISBN VARCHAR(20) PRIMARY KEY,
+    Title VARCHAR(150) NOT NULL,
+    Author VARCHAR(100) NOT NULL,
+    Publisher VARCHAR(100),
+    Copies_Available INT NOT NULL CHECK (Copies_Available >= 0)
+);
+
+CREATE TABLE BorrowedBooks (
+    BorrowID INT PRIMARY KEY,
+    StudentID INT NOT NULL,
+    ISBN VARCHAR(20) NOT NULL,
+    BorrowDate DATE NOT NULL,
+    DueDate DATE,
+    FOREIGN KEY (StudentID) REFERENCES Students(StudentID),
+    FOREIGN KEY (ISBN) REFERENCES Books(ISBN)
+);
+
+INSERT INTO Students VALUES
+(1, 'Amanya', 'ISE', 'amanya@gmail.com', 3),
+(2, 'Adhya', 'ISE', 'adhya@gmail.com', 3),
+(3, 'Manya', 'ISE', 'manya@gmail.com', 3);
+
+INSERT INTO Staff VALUES
+(101, 'Jyothi', 'Lecturer', '9468312509'),
+(102, 'Nidhi', 'Librarian', '9621312568');
+
+INSERT INTO Books VALUES
+('918-5432168945', 'The Little Prince', 'Saint-Exupery', 'Reynal', 100),
+('918-61432159472', 'Animal Farm', 'George Orwell', 'Secker', 200),
+('918-35987146241', 'The Old Man and the Sea', 'Ernest Hemingway', 'Scribners', 100);
+
+INSERT INTO BorrowedBooks VALUES
+(1, 1, '918-5432168945', '2026-06-11', '2026-06-20'),
+(2, 2, '918-61432159472', '2026-06-13', '2026-06-23'),
+(3, 3, '918-35987146241', '2026-06-16', '2026-06-26');
+
+DESC Students;
+DESC Staff;
+DESC Books;
+DESC BorrowedBooks;
+
+SHOW CREATE TABLE Students;
+SHOW CREATE TABLE Staff;
+SHOW CREATE TABLE Books;
+SHOW CREATE TABLE BorrowedBooks;`},
+{name:"02_Online_Food_Delivery",file:"02_Online_Food_Delivery.sql",code:`CREATE DATABASE Online_Food_Delivery_System;
+USE Online_Food_Delivery_System;
+
+CREATE TABLE Customer_019 (
+    CustomerID INT PRIMARY KEY,
+    Name VARCHAR(100) NOT NULL,
+    Phone VARCHAR(15) NOT NULL,
+    Email VARCHAR(150) NOT NULL,
+    Address VARCHAR(100)
+);
+
+CREATE TABLE Restaurant_019 (
+    RestaurantID INT PRIMARY KEY,
+    Name VARCHAR(100) NOT NULL,
+    Location VARCHAR(100) NOT NULL,
+    Cuisine VARCHAR(50) NOT NULL
+);
+
+CREATE TABLE Menu_Items_019 (
+    ItemID INT PRIMARY KEY,
+    RestaurantID INT,
+    ItemName VARCHAR(100) NOT NULL,
+    Price DECIMAL(8,2) NOT NULL,
+    FOREIGN KEY (RestaurantID)
+    REFERENCES Restaurant_019(RestaurantID)
+);
+
+CREATE TABLE Orders_019 (
+    OrderID INT PRIMARY KEY,
+    CustomerID INT,
+    ItemID INT,
+    Quantity INT NOT NULL,
+    OrderDate DATE NOT NULL,
+    Status VARCHAR(20) NOT NULL,
+    FOREIGN KEY (CustomerID)
+    REFERENCES Customer_019(CustomerID),
+    FOREIGN KEY (ItemID)
+    REFERENCES Menu_Items_019(ItemID)
+);
+
+INSERT INTO Customer_019 VALUES
+(1, 'Amanya', '9955432198', 'amanya@gmail.com', 'Moodabidri'),
+(2, 'Adhya', '8973139535', 'adhya@gmail.com', 'Udupi'),
+(3, 'Manya', '9930953245', 'manya@gmail.com', 'Manipal');
+
+INSERT INTO Restaurant_019 VALUES
+(1, 'Arabian Treat', 'Vidyagiri', 'North Indian');
+
+INSERT INTO Menu_Items_019 VALUES
+(1, 1, 'Butter Chicken', 220.00),
+(2, 1, 'Paneer Tikka', 180.00),
+(3, 1, 'Garlic Naan', 40.00),
+(4, 1, 'Mango Lassi', 60.00);
+
+INSERT INTO Orders_019 VALUES
+(1, 1, 1, 2, '2026-09-11', 'Placed'),
+(2, 2, 2, 1, '2026-09-12', 'Placed'),
+(3, 3, 3, 4, '2026-09-13', 'Placed'),
+(4, 2, 3, 2, '2026-09-16', 'Cancelled');
+
+UPDATE Customer_019
+SET Phone = '9554362128'
+WHERE CustomerID = 1;
+
+UPDATE Menu_Items_019
+SET Price = Price * 1.10
+WHERE ItemID = 1;
+
+UPDATE Orders_019
+SET Status = 'Delivered'
+WHERE OrderID = 1;
+
+DELETE FROM Customer_019
+WHERE CustomerID NOT IN (
+    SELECT CustomerID FROM Orders_019
+);
+
+DELETE FROM Orders_019
+WHERE OrderID = 4 AND Status = 'Cancelled';
+
+DELETE FROM Menu_Items_019
+WHERE ItemID = 4;
+
+SELECT * FROM Customer_019;
+SELECT * FROM Restaurant_019;
+SELECT * FROM Menu_Items_019;
+SELECT * FROM Orders_019;`},
+{name:"03_Hospital_Management",file:"03_Hospital_Management.sql",code:`CREATE DATABASE Hospital_Management_System;
+USE Hospital_Management_System;
+
+CREATE TABLE Patients (
+    PatientID INT PRIMARY KEY,
+    PatientName VARCHAR(50) NOT NULL,
+    Gender VARCHAR(10) NOT NULL,
+    Age INT NOT NULL,
+    Phone VARCHAR(15) NOT NULL
+);
+
+CREATE TABLE Doctors (
+    DoctorID INT PRIMARY KEY,
+    DoctorName VARCHAR(100) NOT NULL,
+    Speciality VARCHAR(100) NOT NULL,
+    Phone VARCHAR(15) NOT NULL
+);
+
+CREATE TABLE Appointments (
+    AppID INT PRIMARY KEY,
+    PatientID INT,
+    DoctorID INT,
+    AppDate DATE NOT NULL,
+    Status VARCHAR(50),
+    FOREIGN KEY (PatientID) REFERENCES Patients(PatientID),
+    FOREIGN KEY (DoctorID) REFERENCES Doctors(DoctorID)
+);
+
+CREATE TABLE Treatments (
+    TreatmentID INT PRIMARY KEY,
+    AppID INT,
+    Diagnosis VARCHAR(100) NOT NULL,
+    Prescription VARCHAR(150) NOT NULL,
+    Cost INT,
+    FOREIGN KEY (AppID) REFERENCES Appointments(AppID)
+);
+
+INSERT INTO Patients VALUES
+(1, 'Adhya', 'Female', 64, '9545655852'),
+(2, 'Manya', 'Female', 24, '9971585295'),
+(3, 'Ankitha', 'Female', 11, '7568741251');
+
+INSERT INTO Doctors VALUES
+(101, 'Ananya', 'Cardiology', '78922120979'),
+(102, 'Rajini', 'Gynaecology', '7019629468'),
+(103, 'Harshitha', 'Dermatology', '9449250826');
+
+INSERT INTO Appointments VALUES
+(201, 1, 101, '2026-10-03', 'Treated'),
+(202, 2, 102, '2026-10-15', 'Pending'),
+(203, 3, 103, '2026-10-16', 'Treated');
+
+INSERT INTO Treatments VALUES
+(301, 201, 'heart problem', 'surgery', 80000),
+(302, 202, 'stomach pain', 'tablets', 500),
+(303, 203, 'acne', 'creams', 2000);
+
+SELECT PatientName, Phone
+FROM Patients
+WHERE Age > 60;
+
+SELECT *
+FROM Doctors
+WHERE Speciality = 'Cardiology';
+
+SELECT *
+FROM Appointments
+WHERE Status = 'Pending';
+
+SELECT P.PatientName, D.DoctorName, A.AppDate
+FROM Appointments A
+JOIN Patients P ON A.PatientID = P.PatientID
+JOIN Doctors D ON A.DoctorID = D.DoctorID;
+
+SELECT D.DoctorName, D.Speciality,
+COUNT(A.AppID) AS TotalAppointments
+FROM Doctors D
+LEFT JOIN Appointments A
+ON D.DoctorID = A.DoctorID
+GROUP BY D.DoctorID, D.DoctorName, D.Speciality;
+
+SELECT P.PatientName, T.Prescription, T.Cost
+FROM Patients P
+LEFT JOIN Appointments A ON P.PatientID = A.PatientID
+LEFT JOIN Treatments T ON A.AppID = T.AppID;
+
+SELECT DISTINCT P.PatientID, P.PatientName
+FROM Patients P
+JOIN Appointments A ON P.PatientID = A.PatientID
+JOIN Doctors D ON A.DoctorID = D.DoctorID
+WHERE D.Speciality = 'dermatology';
+
+SELECT A.AppID, P.PatientName, D.DoctorName,
+T.Diagnosis, T.Cost
+FROM Appointments A
+JOIN Patients P ON A.PatientID = P.PatientID
+JOIN Doctors D ON A.DoctorID = D.DoctorID
+LEFT JOIN Treatments T ON A.AppID = T.AppID;`},
+{name:"04_ECommerce",file:"04_ECommerce.sql",code:`CREATE DATABASE ECommerceDB;
+USE ECommerceDB;
+
+CREATE TABLE Customer019 (
+    CustomerID INT PRIMARY KEY,
+    Name VARCHAR(100),
+    City VARCHAR(50)
+);
+
+CREATE TABLE Product019 (
+    ProductID INT PRIMARY KEY,
+    ProductName VARCHAR(100),
+    Category VARCHAR(50),
+    Price DECIMAL(10,2)
+);
+
+CREATE TABLE Orders019 (
+    OrderID INT PRIMARY KEY,
+    CustomerID INT,
+    OrderDate DATE,
+    TotalAmount DECIMAL(10,2),
+    FOREIGN KEY (CustomerID)
+    REFERENCES Customer019(CustomerID)
+);
+
+CREATE TABLE OrderItem019 (
+    OrderItemID INT PRIMARY KEY,
+    OrderID INT,
+    ProductID INT,
+    Quantity INT,
+    UnitPrice DECIMAL(10,2),
+    FOREIGN KEY (OrderID)
+    REFERENCES Orders019(OrderID),
+    FOREIGN KEY (ProductID)
+    REFERENCES Product019(ProductID)
+);
+
+INSERT INTO Customer019 VALUES
+(1, 'Rahul', 'Bangalore'),
+(2, 'Priya', 'Mysore'),
+(3, 'Arjun', 'Mumbai'),
+(4, 'Sneha', 'Chennai'),
+(5, 'Kiran', 'Delhi');
+
+INSERT INTO Product019 VALUES
+(101, 'SQL Basics', 'Books', 300),
+(102, 'Python Guide', 'Books', 450),
+(103, 'Laptop', 'Electronics', 50000),
+(104, 'Mouse', 'Electronics', 800),
+(105, 'Keyboard', 'Electronics', 1500),
+(106, 'Notebook', 'Stationery', 100);
+
+INSERT INTO Orders019 VALUES
+(201, 1, '2026-11-01', 1200),
+(202, 1, '2026-11-05', 1800),
+(203, 2, '2026-11-08', 700),
+(204, 3, '2026-10-10', 300),
+(205, 4, '2026-11-12', 2500);
+
+INSERT INTO OrderItem019 VALUES
+(1, 201, 101, 2, 300),
+(2, 201, 104, 1, 800),
+(3, 202, 102, 2, 450),
+(4, 202, 105, 1, 900),
+(5, 203, 101, 2, 300),
+(6, 203, 106, 4, 100),
+(7, 204, 106, 3, 100),
+(8, 205, 103, 1, 2000),
+(9, 205, 104, 1, 500);
+
+SELECT DISTINCT C.Name
+FROM Customer019 C
+JOIN Orders019 O
+ON C.CustomerID = O.CustomerID
+WHERE O.TotalAmount > 500;
+
+SELECT ProductName
+FROM Product019
+WHERE Price > (
+    SELECT MAX(Price)
+    FROM Product019
+    WHERE Category = 'Books'
+);
+
+SELECT Name
+FROM Customer019
+WHERE CustomerID NOT IN (
+    SELECT CustomerID FROM Orders019
+);
+
+SELECT C.Name
+FROM Customer019 C
+JOIN Orders019 O ON C.CustomerID = O.CustomerID
+JOIN OrderItem019 OI ON O.OrderID = OI.OrderID
+GROUP BY C.CustomerID, C.Name
+HAVING COUNT(DISTINCT OI.ProductID) > 3;
+
+SELECT P.ProductName
+FROM Product019 P
+JOIN OrderItem019 OI ON P.ProductID = OI.ProductID
+JOIN Orders019 O ON OI.OrderID = O.OrderID
+GROUP BY P.ProductID, P.ProductName
+HAVING COUNT(DISTINCT O.CustomerID) > 1;
+
+SELECT C.Name, COUNT(O.OrderID) AS NumberOfOrders
+FROM Customer019 C
+JOIN Orders019 O ON C.CustomerID = O.CustomerID
+WHERE O.OrderDate >= CURRENT_DATE - INTERVAL 30 DAY
+GROUP BY C.CustomerID, C.Name
+HAVING COUNT(O.OrderID) = (
+    SELECT MAX(OrderCount)
+    FROM (
+        SELECT COUNT(*) AS OrderCount
+        FROM Orders019
+        WHERE OrderDate >= CURRENT_DATE - INTERVAL 30 DAY
+        GROUP BY CustomerID
+    ) AS T
+);
+
+SELECT P.ProductName, P.Category, P.Price
+FROM Product019 P
+WHERE P.Price = (
+    SELECT MAX(P2.Price)
+    FROM Product019 P2
+    WHERE P2.Category = P.Category
+);
+
+SELECT C.Name
+FROM Customer019 C
+WHERE EXISTS (
+    SELECT 1
+    FROM Orders019 O
+    WHERE O.CustomerID = C.CustomerID
+)
+AND NOT EXISTS (
+    SELECT 1
+    FROM Orders019 O
+    WHERE O.CustomerID = C.CustomerID
+    AND O.TotalAmount < 500
+);`},
+{name:"05_University",file:"05_University.sql",code:`CREATE DATABASE UniversityDB019;
+USE UniversityDB019;
+
+CREATE TABLE Student (
+    StudentID INT PRIMARY KEY,
+    Name VARCHAR(50),
+    Department VARCHAR(50),
+    Credit INT
+);
+
+CREATE TABLE Course (
+    CourseID INT PRIMARY KEY,
+    CourseName VARCHAR(50),
+    Credits INT
+);
+
+CREATE TABLE Enrollment (
+    EnrollmentID INT PRIMARY KEY,
+    StudentID INT,
+    CourseID INT,
+    Semester INT,
+    Grade FLOAT,
+    FOREIGN KEY (StudentID) REFERENCES Student(StudentID),
+    FOREIGN KEY (CourseID) REFERENCES Course(CourseID)
+);
+
+INSERT INTO Student VALUES
+(1, 'Amanya', 'ISE', 3),
+(2, 'Rahul', 'CSE', 3),
+(3, 'Priya', 'ECE', 2),
+(4, 'Kiran', 'ISE', 3),
+(5, 'Arjun', 'CSE', 2);
+
+INSERT INTO Course VALUES
+(101, 'Java', 4),
+(102, 'DBMS', 3),
+(103, 'Python', 3),
+(104, 'Networking', 4),
+(105, 'OS', 3);
+
+INSERT INTO Enrollment VALUES
+(1, 1, 101, 1, 85),
+(2, 1, 102, 1, 90),
+(3, 1, 103, 1, 80),
+(4, 2, 101, 1, 75),
+(5, 2, 103, 1, 90),
+(6, 3, 101, 1, 85),
+(7, 3, 104, 1, 75),
+(8, 4, 102, 1, 95),
+(9, 4, 104, 1, 85),
+(10, 5, 103, 1, 80),
+(11, 5, 102, 1, 90),
+(12, 5, 105, 1, 78);
+
+SELECT Department, COUNT(*) AS TotalStudents
+FROM Student
+GROUP BY Department;
+
+SELECT C.CourseName, AVG(E.Grade) AS AverageGrade
+FROM Course C
+JOIN Enrollment E ON C.CourseID = E.CourseID
+GROUP BY C.CourseID, C.CourseName;
+
+SELECT C.CourseName,
+MAX(E.Grade) AS HighestGrade,
+MIN(E.Grade) AS LowestGrade
+FROM Course C
+JOIN Enrollment E ON C.CourseID = E.CourseID
+GROUP BY C.CourseID, C.CourseName;
+
+SELECT C.CourseName, COUNT(E.StudentID) AS TotalStudents
+FROM Course C
+JOIN Enrollment E ON C.CourseID = E.CourseID
+GROUP BY C.CourseID, C.CourseName;
+
+SELECT C.CourseName, AVG(E.Grade) AS AverageGrade
+FROM Course C
+JOIN Enrollment E ON C.CourseID = E.CourseID
+GROUP BY C.CourseID, C.CourseName
+HAVING AVG(E.Grade) > 85;
+
+SELECT S.Name, COUNT(E.CourseID) AS TotalCourses
+FROM Student S
+JOIN Enrollment E ON S.StudentID = E.StudentID
+GROUP BY S.StudentID, S.Name
+HAVING COUNT(E.CourseID) > 5;
+
+SELECT S.Department, AVG(E.Grade) AS AverageGrade
+FROM Student S
+JOIN Enrollment E ON S.StudentID = E.StudentID
+WHERE S.Credit > 100
+GROUP BY S.Department;
+
+SELECT C.CourseName, AVG(E.Grade) AS AverageGrade
+FROM Course C
+JOIN Enrollment E ON C.CourseID = E.CourseID
+GROUP BY C.CourseID, C.CourseName
+ORDER BY AverageGrade DESC
+LIMIT 1;
+
+SELECT S.Name, COUNT(E.CourseID) AS TotalEnrolled
+FROM Student S
+JOIN Enrollment E ON S.StudentID = E.StudentID
+GROUP BY S.StudentID, S.Name
+HAVING COUNT(E.CourseID) > 2;
+
+SELECT C.CourseName, COUNT(E.StudentID) AS TotalEnrolled
+FROM Course C
+JOIN Enrollment E ON C.CourseID = E.CourseID
+GROUP BY C.CourseID, C.CourseName
+HAVING COUNT(DISTINCT E.StudentID) = (
+    SELECT COUNT(*) FROM Student
+);`}
+];
+const list=document.getElementById('filelist'), code=document.getElementById('code');
+let selected=0;
+function renderList(filter=''){
+ list.innerHTML='';
+ programs.forEach((p,i)=>{if(!p.file.toLowerCase().includes(filter.toLowerCase())&&!p.name.toLowerCase().includes(filter.toLowerCase()))return;
+ const el=document.createElement('div');el.className='file'+(i===selected?' active':'');
+ el.innerHTML='<span class="fileicon">📄</span><span>'+p.file+'<small>SQL Source File</small></span>';
+ el.onclick=()=>show(i);list.appendChild(el);
+ });
+}
+function escapeHtml(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function highlight(line){
+ let safe=escapeHtml(line);
+ safe=safe.replace(/('(?:''|[^'])*')/g,'<span class="str">$1</span>');
+ safe=safe.replace(/\b(CREATE|DATABASE|USE|TABLE|PRIMARY|KEY|NOT|NULL|UNIQUE|INT|VARCHAR|DECIMAL|DATE|FLOAT|CHECK|FOREIGN|REFERENCES|INSERT|INTO|VALUES|DESC|SHOW|UPDATE|SET|WHERE|DELETE|FROM|SELECT|AS|JOIN|ON|LEFT|GROUP|BY|HAVING|COUNT|AVG|MAX|MIN|DISTINCT|ORDER|LIMIT|CURRENT_DATE|INTERVAL|DAY|EXISTS|AND)\b/gi,'<span class="kw">$1</span>');
+ return safe;
+}
+function show(i){
+ selected=i;const p=programs[i];document.getElementById('filename').textContent=p.file;document.getElementById('crumbname').textContent=p.name;
+ const lines=p.code.split('\n');document.getElementById('lines').textContent=lines.length+' lines';
+ code.innerHTML=lines.map((l,n)=>'<span class="ln">'+(n+1)+'</span><span class="codecontent">'+highlight(l)+'</span>').join('');
+ renderList(document.getElementById('search').value);document.getElementById('codewrap').scrollTop=0;
+}
+document.getElementById('copy').onclick=async()=>{try{await navigator.clipboard.writeText(programs[selected].code);document.getElementById('copy').textContent='✓ Copied!';setTimeout(()=>document.getElementById('copy').textContent='▢ Copy code',1400)}catch(e){const t=document.createElement('textarea');t.value=programs[selected].code;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove();document.getElementById('copy').textContent='✓ Copied!';setTimeout(()=>document.getElementById('copy').textContent='▢ Copy code',1400)}};
+document.getElementById('search').addEventListener('input',e=>renderList(e.target.value));
+show(0);
+</script>
+</body>
+</html>
