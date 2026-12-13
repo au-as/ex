@@ -67,9 +67,14 @@
 </div>
 <script>
 const programs = [
-{name:"01_Library_Management",file:"01_Library_Management.sql",code:`CREATE DATABASE Library_Management_System;
+{name:"01_Library_Management",file:"01_Library_Management.sql",code:`
+
+-- EXPERIMENT 01: LIBRARY MANAGEMENT SYSTEM
+
+CREATE DATABASE Library_Management_System;
 USE Library_Management_System;
 
+-- 1. Create Students table
 CREATE TABLE Students (
     StudentID INT PRIMARY KEY,
     StudentName VARCHAR(100) NOT NULL,
@@ -78,6 +83,7 @@ CREATE TABLE Students (
     YearOfStudy INT NOT NULL
 );
 
+-- 2. Create Staff table
 CREATE TABLE Staff (
     StaffID INT PRIMARY KEY,
     StaffName VARCHAR(100) NOT NULL,
@@ -85,14 +91,16 @@ CREATE TABLE Staff (
     StaffPh VARCHAR(15) NOT NULL
 );
 
+-- 3. Create Books table
 CREATE TABLE Books (
     ISBN VARCHAR(20) PRIMARY KEY,
     Title VARCHAR(150) NOT NULL,
-    Author VARCHAR(100) NOT NULL,
+    Author VARCHAR(30) NOT NULL,
     Publisher VARCHAR(100),
     Copies_Available INT NOT NULL CHECK (Copies_Available >= 0)
 );
 
+-- 4. Create BorrowedBooks table
 CREATE TABLE BorrowedBooks (
     BorrowID INT PRIMARY KEY,
     StudentID INT NOT NULL,
@@ -103,37 +111,48 @@ CREATE TABLE BorrowedBooks (
     FOREIGN KEY (ISBN) REFERENCES Books(ISBN)
 );
 
+-- 5. Insert student records
 INSERT INTO Students VALUES
 (1, 'Amanya', 'ISE', 'amanya@gmail.com', 3),
 (2, 'Adhya', 'ISE', 'adhya@gmail.com', 3),
 (3, 'Manya', 'ISE', 'manya@gmail.com', 3);
 
+-- 6. Insert staff records
 INSERT INTO Staff VALUES
 (101, 'Jyothi', 'Lecturer', '9468312509'),
 (102, 'Nidhi', 'Librarian', '9621312568');
 
+-- 7. Insert book records
 INSERT INTO Books VALUES
 ('918-5432168945', 'The Little Prince', 'Saint-Exupery', 'Reynal', 100),
 ('918-61432159472', 'Animal Farm', 'George Orwell', 'Secker', 200),
 ('918-35987146241', 'The Old Man and the Sea', 'Ernest Hemingway', 'Scribners', 100);
 
+-- 8. Insert borrowed book records
 INSERT INTO BorrowedBooks VALUES
 (1, 1, '918-5432168945', '2026-06-11', '2026-06-20'),
 (2, 2, '918-61432159472', '2026-06-13', '2026-06-23'),
 (3, 3, '918-35987146241', '2026-06-16', '2026-06-26');
 
-DESC Students;
-DESC Staff;
-DESC Books;
-DESC BorrowedBooks;
+-- 9. Display table structures
+DESCRIBE Students;
+DESCRIBE Staff;
+DESCRIBE Books;
+DESCRIBE BorrowedBooks;
 
+-- 10. Display CREATE TABLE statements
 SHOW CREATE TABLE Students;
 SHOW CREATE TABLE Staff;
 SHOW CREATE TABLE Books;
 SHOW CREATE TABLE BorrowedBooks;`},
-{name:"02_Online_Food_Delivery",file:"02_Online_Food_Delivery.sql",code:`CREATE DATABASE Online_Food_Delivery_System;
+{name:"02_Online_Food_Delivery",file:"02_Online_Food_Delivery.sql",code:`
+
+-- EXPERIMENT 02: ONLINE FOOD DELIVERY SYSTEM
+
+CREATE DATABASE Online_Food_Delivery_System;
 USE Online_Food_Delivery_System;
 
+-- 1. Create Customer table
 CREATE TABLE Customer_019 (
     CustomerID INT PRIMARY KEY,
     Name VARCHAR(100) NOT NULL,
@@ -142,6 +161,7 @@ CREATE TABLE Customer_019 (
     Address VARCHAR(100)
 );
 
+-- 2. Create Restaurant table
 CREATE TABLE Restaurant_019 (
     RestaurantID INT PRIMARY KEY,
     Name VARCHAR(100) NOT NULL,
@@ -149,6 +169,7 @@ CREATE TABLE Restaurant_019 (
     Cuisine VARCHAR(50) NOT NULL
 );
 
+-- 3. Create Menu_Items table
 CREATE TABLE Menu_Items_019 (
     ItemID INT PRIMARY KEY,
     RestaurantID INT,
@@ -158,6 +179,7 @@ CREATE TABLE Menu_Items_019 (
     REFERENCES Restaurant_019(RestaurantID)
 );
 
+-- 4. Create Orders table
 CREATE TABLE Orders_019 (
     OrderID INT PRIMARY KEY,
     CustomerID INT,
@@ -171,56 +193,74 @@ CREATE TABLE Orders_019 (
     REFERENCES Menu_Items_019(ItemID)
 );
 
+-- 5. Insert customer records
 INSERT INTO Customer_019 VALUES
 (1, 'Amanya', '9955432198', 'amanya@gmail.com', 'Moodabidri'),
 (2, 'Adhya', '8973139535', 'adhya@gmail.com', 'Udupi'),
 (3, 'Manya', '9930953245', 'manya@gmail.com', 'Manipal');
 
+-- 6. Insert restaurant record
 INSERT INTO Restaurant_019 VALUES
 (1, 'Arabian Treat', 'Vidyagiri', 'North Indian');
 
+-- 7. Insert menu items
 INSERT INTO Menu_Items_019 VALUES
 (1, 1, 'Butter Chicken', 220.00),
 (2, 1, 'Paneer Tikka', 180.00),
 (3, 1, 'Garlic Naan', 40.00),
 (4, 1, 'Mango Lassi', 60.00);
 
+-- 8. Insert order records
 INSERT INTO Orders_019 VALUES
 (1, 1, 1, 2, '2026-09-11', 'Placed'),
 (2, 2, 2, 1, '2026-09-12', 'Placed'),
 (3, 3, 3, 4, '2026-09-13', 'Placed'),
 (4, 2, 3, 2, '2026-09-16', 'Cancelled');
 
+-- 9. Update the phone number of a customer
 UPDATE Customer_019
 SET Phone = '9554362128'
 WHERE CustomerID = 1;
 
+-- 10. Increase menu item price by 10%
 UPDATE Menu_Items_019
 SET Price = Price * 1.10
 WHERE ItemID = 1;
 
+-- 11. Update order status to Delivered
 UPDATE Orders_019
 SET Status = 'Delivered'
 WHERE OrderID = 1;
 
+-- 12. Delete customers who have not placed an order
 DELETE FROM Customer_019
 WHERE CustomerID NOT IN (
     SELECT CustomerID FROM Orders_019
 );
 
+-- 13. Delete a cancelled order
 DELETE FROM Orders_019
-WHERE OrderID = 4 AND Status = 'Cancelled';
+WHERE OrderID = 4
+AND Status = 'Cancelled';
 
+-- 14. Delete a menu item that is no longer available
 DELETE FROM Menu_Items_019
 WHERE ItemID = 4;
 
+-- 15. Display all records
 SELECT * FROM Customer_019;
 SELECT * FROM Restaurant_019;
 SELECT * FROM Menu_Items_019;
-SELECT * FROM Orders_019;`},
-{name:"03_Hospital_Management",file:"03_Hospital_Management.sql",code:`CREATE DATABASE Hospital_Management_System;
+SELECT * FROM Orders_019;
+`},
+{name:"03_Hospital_Management",file:"03_Hospital_Management.sql",code:`
+
+-- EXPERIMENT 03: HOSPITAL MANAGEMENT SYSTEM
+
+CREATE DATABASE Hospital_Management_System;
 USE Hospital_Management_System;
 
+-- 1. Create Patients table
 CREATE TABLE Patients (
     PatientID INT PRIMARY KEY,
     PatientName VARCHAR(50) NOT NULL,
@@ -229,6 +269,7 @@ CREATE TABLE Patients (
     Phone VARCHAR(15) NOT NULL
 );
 
+-- 2. Create Doctors table
 CREATE TABLE Doctors (
     DoctorID INT PRIMARY KEY,
     DoctorName VARCHAR(100) NOT NULL,
@@ -236,16 +277,18 @@ CREATE TABLE Doctors (
     Phone VARCHAR(15) NOT NULL
 );
 
+-- 3. Create Appointments table
 CREATE TABLE Appointments (
     AppID INT PRIMARY KEY,
     PatientID INT,
     DoctorID INT,
     AppDate DATE NOT NULL,
-    Status VARCHAR(50),
+    Status VARCHAR(50) NOT NULL,
     FOREIGN KEY (PatientID) REFERENCES Patients(PatientID),
     FOREIGN KEY (DoctorID) REFERENCES Doctors(DoctorID)
 );
 
+-- 4. Create Treatments table
 CREATE TABLE Treatments (
     TreatmentID INT PRIMARY KEY,
     AppID INT,
@@ -255,76 +298,111 @@ CREATE TABLE Treatments (
     FOREIGN KEY (AppID) REFERENCES Appointments(AppID)
 );
 
+-- 5. Insert patient records
 INSERT INTO Patients VALUES
 (1, 'Adhya', 'Female', 64, '9545655852'),
 (2, 'Manya', 'Female', 24, '9971585295'),
 (3, 'Ankitha', 'Female', 11, '7568741251');
 
+-- 6. Insert doctor records
 INSERT INTO Doctors VALUES
 (101, 'Ananya', 'Cardiology', '78922120979'),
 (102, 'Rajini', 'Gynaecology', '7019629468'),
 (103, 'Harshitha', 'Dermatology', '9449250826');
 
+-- 7. Insert appointment records
 INSERT INTO Appointments VALUES
 (201, 1, 101, '2026-10-03', 'Treated'),
 (202, 2, 102, '2026-10-15', 'Pending'),
 (203, 3, 103, '2026-10-16', 'Treated');
 
+-- 8. Insert treatment records
 INSERT INTO Treatments VALUES
 (301, 201, 'heart problem', 'surgery', 80000),
 (302, 202, 'stomach pain', 'tablets', 500),
 (303, 203, 'acne', 'creams', 2000);
 
+-- Q1. Retrieve names and phone numbers of patients above 60.
 SELECT PatientName, Phone
 FROM Patients
 WHERE Age > 60;
 
+-- Q2. List doctors who specialize in cardiology.
 SELECT *
 FROM Doctors
 WHERE Speciality = 'Cardiology';
 
+-- Q3. Find appointments marked as Pending.
 SELECT *
 FROM Appointments
 WHERE Status = 'Pending';
 
+-- Q4. Retrieve patient names, doctor names and appointment dates.
 SELECT P.PatientName, D.DoctorName, A.AppDate
 FROM Appointments A
-JOIN Patients P ON A.PatientID = P.PatientID
-JOIN Doctors D ON A.DoctorID = D.DoctorID;
+JOIN Patients P
+ON A.PatientID = P.PatientID
+JOIN Doctors D
+ON A.DoctorID = D.DoctorID;
 
-SELECT D.DoctorName, D.Speciality,
-COUNT(A.AppID) AS TotalAppointments
+-- Q5. Show doctor name, speciality and total appointments.
+SELECT D.DoctorName,
+       D.Speciality,
+       COUNT(A.AppID) AS TotalAppointments
 FROM Doctors D
 LEFT JOIN Appointments A
 ON D.DoctorID = A.DoctorID
 GROUP BY D.DoctorID, D.DoctorName, D.Speciality;
 
-SELECT P.PatientName, T.Prescription, T.Cost
+-- Q6. List all patients with prescribed treatments and costs,
+-- including patients without treatments.
+SELECT P.PatientName,
+       T.Prescription,
+       T.Cost
 FROM Patients P
-LEFT JOIN Appointments A ON P.PatientID = A.PatientID
-LEFT JOIN Treatments T ON A.AppID = T.AppID;
+LEFT JOIN Appointments A
+ON P.PatientID = A.PatientID
+LEFT JOIN Treatments T
+ON A.AppID = T.AppID;
 
+-- Q7. Find patients who visited a dermatology specialist.
 SELECT DISTINCT P.PatientID, P.PatientName
 FROM Patients P
-JOIN Appointments A ON P.PatientID = A.PatientID
-JOIN Doctors D ON A.DoctorID = D.DoctorID
+JOIN Appointments A
+ON P.PatientID = A.PatientID
+JOIN Doctors D
+ON A.DoctorID = D.DoctorID
 WHERE D.Speciality = 'dermatology';
 
-SELECT A.AppID, P.PatientName, D.DoctorName,
-T.Diagnosis, T.Cost
+-- Q8. List all appointments with patient, doctor, diagnosis and cost.
+SELECT A.AppID,
+       P.PatientName,
+       D.DoctorName,
+       T.Diagnosis,
+       T.Cost
 FROM Appointments A
-JOIN Patients P ON A.PatientID = P.PatientID
-JOIN Doctors D ON A.DoctorID = D.DoctorID
-LEFT JOIN Treatments T ON A.AppID = T.AppID;`},
-{name:"04_ECommerce",file:"04_ECommerce.sql",code:`CREATE DATABASE ECommerceDB;
+JOIN Patients P
+ON A.PatientID = P.PatientID
+JOIN Doctors D
+ON A.DoctorID = D.DoctorID
+LEFT JOIN Treatments T
+ON A.AppID = T.AppID;
+`},
+{name:"04_ECommerce",file:"04_ECommerce.sql",code:`
+
+-- EXPERIMENT 04: E-COMMERCE DATABASE MANAGEMENT
+
+CREATE DATABASE ECommerceDB;
 USE ECommerceDB;
 
+-- 1. Create Customer table
 CREATE TABLE Customer019 (
     CustomerID INT PRIMARY KEY,
     Name VARCHAR(100),
     City VARCHAR(50)
 );
 
+-- 2. Create Product table
 CREATE TABLE Product019 (
     ProductID INT PRIMARY KEY,
     ProductName VARCHAR(100),
@@ -332,6 +410,7 @@ CREATE TABLE Product019 (
     Price DECIMAL(10,2)
 );
 
+-- 3. Create Orders table
 CREATE TABLE Orders019 (
     OrderID INT PRIMARY KEY,
     CustomerID INT,
@@ -341,6 +420,7 @@ CREATE TABLE Orders019 (
     REFERENCES Customer019(CustomerID)
 );
 
+-- 4. Create OrderItem table
 CREATE TABLE OrderItem019 (
     OrderItemID INT PRIMARY KEY,
     OrderID INT,
@@ -353,6 +433,7 @@ CREATE TABLE OrderItem019 (
     REFERENCES Product019(ProductID)
 );
 
+-- 5. Insert customer records
 INSERT INTO Customer019 VALUES
 (1, 'Rahul', 'Bangalore'),
 (2, 'Priya', 'Mysore'),
@@ -360,6 +441,7 @@ INSERT INTO Customer019 VALUES
 (4, 'Sneha', 'Chennai'),
 (5, 'Kiran', 'Delhi');
 
+-- 6. Insert product records
 INSERT INTO Product019 VALUES
 (101, 'SQL Basics', 'Books', 300),
 (102, 'Python Guide', 'Books', 450),
@@ -368,6 +450,7 @@ INSERT INTO Product019 VALUES
 (105, 'Keyboard', 'Electronics', 1500),
 (106, 'Notebook', 'Stationery', 100);
 
+-- 7. Insert order records
 INSERT INTO Orders019 VALUES
 (201, 1, '2026-11-01', 1200),
 (202, 1, '2026-11-05', 1800),
@@ -375,6 +458,7 @@ INSERT INTO Orders019 VALUES
 (204, 3, '2026-10-10', 300),
 (205, 4, '2026-11-12', 2500);
 
+-- 8. Insert order item records
 INSERT INTO OrderItem019 VALUES
 (1, 201, 101, 2, 300),
 (2, 201, 104, 1, 800),
@@ -386,6 +470,7 @@ INSERT INTO OrderItem019 VALUES
 (8, 205, 103, 1, 2000),
 (9, 205, 104, 1, 500);
 
+-- Q1. Find customers whose order amount is greater than average.
 SELECT DISTINCT C.Name
 FROM Customer019 C
 JOIN Orders019 O
@@ -395,6 +480,7 @@ WHERE O.TotalAmount > (
     FROM Orders019
 );
 
+-- Q2. Find products priced higher than the most expensive Books product.
 SELECT ProductName
 FROM Product019
 WHERE Price > (
@@ -403,42 +489,49 @@ WHERE Price > (
     WHERE Category = 'Books'
 );
 
+-- Q3. Retrieve customers who have never placed an order.
 SELECT Name
 FROM Customer019
 WHERE CustomerID NOT IN (
-    SELECT CustomerID FROM Orders019
+    SELECT CustomerID
+    FROM Orders019
 );
 
+-- Q4. Find customers who ordered more than 3 different products.
 SELECT C.Name
 FROM Customer019 C
-JOIN Orders019 O ON C.CustomerID = O.CustomerID
-JOIN OrderItem019 OI ON O.OrderID = OI.OrderID
+JOIN Orders019 O
+ON C.CustomerID = O.CustomerID
+JOIN OrderItem019 OI
+ON O.OrderID = OI.OrderID
 GROUP BY C.CustomerID, C.Name
 HAVING COUNT(DISTINCT OI.ProductID) > 3;
 
-SELECT P.ProductName
+-- Q5. Find products ordered by more than one customer.
+SELECT DISTINCT P.ProductName
 FROM Product019 P
-JOIN OrderItem019 OI ON P.ProductID = OI.ProductID
-JOIN Orders019 O ON OI.OrderID = O.OrderID
+JOIN OrderItem019 OI
+ON P.ProductID = OI.ProductID
+JOIN Orders019 O
+ON OI.OrderID = O.OrderID
 GROUP BY P.ProductID, P.ProductName
 HAVING COUNT(DISTINCT O.CustomerID) > 1;
 
-SELECT C.Name, COUNT(O.OrderID) AS NumberOfOrders
+-- Q6. Display customers who placed orders in the last 30 days
+-- along with the number of orders.
+SELECT C.Name,
+       COUNT(O.OrderID) AS NumberOfOrders
 FROM Customer019 C
-JOIN Orders019 O ON C.CustomerID = O.CustomerID
+JOIN Orders019 O
+ON C.CustomerID = O.CustomerID
 WHERE O.OrderDate >= CURRENT_DATE - INTERVAL 30 DAY
-GROUP BY C.CustomerID, C.Name
-HAVING COUNT(O.OrderID) = (
-    SELECT MAX(OrderCount)
-    FROM (
-        SELECT COUNT(*) AS OrderCount
-        FROM Orders019
-        WHERE OrderDate >= CURRENT_DATE - INTERVAL 30 DAY
-        GROUP BY CustomerID
-    ) AS T
-);
+AND O.OrderDate <= CURRENT_DATE
+GROUP BY C.CustomerID, C.Name;
 
-SELECT P.ProductName, P.Category, P.Price
+-- Q7. Show products with the highest unit price in each category.
+SELECT P.ProductName,
+       P.Category,
+       P.Price
 FROM Product019 P
 WHERE P.Price = (
     SELECT MAX(P2.Price)
@@ -446,6 +539,7 @@ WHERE P.Price = (
     WHERE P2.Category = P.Category
 );
 
+-- Q8. List customers whose every order total is above 500.
 SELECT C.Name
 FROM Customer019 C
 WHERE EXISTS (
@@ -457,41 +551,52 @@ AND NOT EXISTS (
     SELECT 1
     FROM Orders019 O
     WHERE O.CustomerID = C.CustomerID
-    AND O.TotalAmount < 500
-);`},
-{name:"05_University",file:"05_University.sql",code:`CREATE DATABASE UniversityDB019;
+    AND O.TotalAmount <= 500
+);
+`},
+{name:"05_University",file:"05_University.sql",code:`
+
+-- EXPERIMENT 05: STUDENT COURSE MANAGEMENT SYSTEM
+
+CREATE DATABASE UniversityDB019;
 USE UniversityDB019;
 
+-- 1. Create Student table
 CREATE TABLE Student (
     StudentID INT PRIMARY KEY,
     Name VARCHAR(50),
-    Department VARCHAR(50),
-    Credit INT
+    Department VARCHAR(50)
 );
 
+-- 2. Create Course table
 CREATE TABLE Course (
     CourseID INT PRIMARY KEY,
     CourseName VARCHAR(50),
     Credits INT
 );
 
+-- 3. Create Enrollment table
 CREATE TABLE Enrollment (
     EnrollmentID INT PRIMARY KEY,
     StudentID INT,
     CourseID INT,
     Semester INT,
     Grade FLOAT,
-    FOREIGN KEY (StudentID) REFERENCES Student(StudentID),
-    FOREIGN KEY (CourseID) REFERENCES Course(CourseID)
+    FOREIGN KEY (StudentID)
+    REFERENCES Student(StudentID),
+    FOREIGN KEY (CourseID)
+    REFERENCES Course(CourseID)
 );
 
+-- 4. Insert student records
 INSERT INTO Student VALUES
-(1, 'Amanya', 'ISE', 3),
-(2, 'Rahul', 'CSE', 3),
-(3, 'Priya', 'ECE', 2),
-(4, 'Kiran', 'ISE', 3),
-(5, 'Arjun', 'CSE', 2);
+(1, 'Ananya', 'ISE'),
+(2, 'Rahul', 'CSE'),
+(3, 'Priya', 'ECE'),
+(4, 'Kiran', 'ISE'),
+(5, 'Arjun', 'CSE');
 
+-- 5. Insert course records
 INSERT INTO Course VALUES
 (101, 'Java', 4),
 (102, 'DBMS', 3),
@@ -499,13 +604,14 @@ INSERT INTO Course VALUES
 (104, 'Networking', 4),
 (105, 'OS', 3);
 
+-- 6. Insert enrollment records
 INSERT INTO Enrollment VALUES
 (1, 1, 101, 1, 85),
 (2, 1, 102, 1, 90),
 (3, 1, 103, 1, 80),
 (4, 2, 101, 1, 75),
 (5, 2, 103, 1, 90),
-(6, 3, 101, 1, 85),
+(6, 3, 101, 1, 80),
 (7, 3, 104, 1, 75),
 (8, 4, 102, 1, 95),
 (9, 4, 104, 1, 85),
@@ -513,65 +619,106 @@ INSERT INTO Enrollment VALUES
 (11, 5, 102, 1, 90),
 (12, 5, 105, 1, 78);
 
-SELECT Department, COUNT(*) AS TotalStudents
-FROM Student
-GROUP BY Department;
-
-SELECT C.CourseName, AVG(E.Grade) AS AverageGrade
-FROM Course C
-JOIN Enrollment E ON C.CourseID = E.CourseID
-GROUP BY C.CourseID, C.CourseName;
-
+-- Q1. Calculate the average grade for each course.
 SELECT C.CourseName,
-MAX(E.Grade) AS HighestGrade,
-MIN(E.Grade) AS LowestGrade
+       AVG(E.Grade) AS AverageGrade
 FROM Course C
-JOIN Enrollment E ON C.CourseID = E.CourseID
+JOIN Enrollment E
+ON C.CourseID = E.CourseID
 GROUP BY C.CourseID, C.CourseName;
 
-SELECT C.CourseName, COUNT(E.StudentID) AS TotalStudents
+-- Q2. Calculate the number of students enrolled in each course.
+SELECT C.CourseName,
+       COUNT(E.StudentID) AS TotalStudents
 FROM Course C
-JOIN Enrollment E ON C.CourseID = E.CourseID
+JOIN Enrollment E
+ON C.CourseID = E.CourseID
 GROUP BY C.CourseID, C.CourseName;
 
-SELECT C.CourseName, AVG(E.Grade) AS AverageGrade
+-- Q3. Find the highest and lowest grade received in each course.
+SELECT C.CourseName,
+       MAX(E.Grade) AS HighestGrade,
+       MIN(E.Grade) AS LowestGrade
 FROM Course C
-JOIN Enrollment E ON C.CourseID = E.CourseID
+JOIN Enrollment E
+ON C.CourseID = E.CourseID
+GROUP BY C.CourseID, C.CourseName;
+
+-- Q4. List the total number of courses taken by each student.
+SELECT S.Name,
+       COUNT(E.CourseID) AS TotalCourses
+FROM Student S
+JOIN Enrollment E
+ON S.StudentID = E.StudentID
+GROUP BY S.StudentID, S.Name;
+
+-- Q5. List all courses where the average grade is greater than 85.
+SELECT C.CourseName,
+       AVG(E.Grade) AS AverageGrade
+FROM Course C
+JOIN Enrollment E
+ON C.CourseID = E.CourseID
 GROUP BY C.CourseID, C.CourseName
 HAVING AVG(E.Grade) > 85;
 
-SELECT S.Name, COUNT(E.CourseID) AS TotalCourses
+-- Q6. Find students who have enrolled in more than 5 courses.
+SELECT S.Name,
+       COUNT(E.CourseID) AS TotalCourses
 FROM Student S
-JOIN Enrollment E ON S.StudentID = E.StudentID
+JOIN Enrollment E
+ON S.StudentID = E.StudentID
 GROUP BY S.StudentID, S.Name
 HAVING COUNT(E.CourseID) > 5;
 
-SELECT S.Department, AVG(E.Grade) AS AverageGrade
+-- Q7. Display department-wise average grade.
+SELECT S.Department,
+       AVG(E.Grade) AS AverageGrade
 FROM Student S
-JOIN Enrollment E ON S.StudentID = E.StudentID
-WHERE S.Credit > 100
+JOIN Enrollment E
+ON S.StudentID = E.StudentID
 GROUP BY S.Department;
 
-SELECT C.CourseName, AVG(E.Grade) AS AverageGrade
+-- Q8. Find the course with the maximum average grade.
+SELECT C.CourseName,
+       AVG(E.Grade) AS AverageGrade
 FROM Course C
-JOIN Enrollment E ON C.CourseID = E.CourseID
+JOIN Enrollment E
+ON C.CourseID = E.CourseID
 GROUP BY C.CourseID, C.CourseName
 ORDER BY AverageGrade DESC
 LIMIT 1;
 
-SELECT S.Name, COUNT(E.CourseID) AS TotalEnrolled
+-- Q9. Show students who have enrolled in more than 2 courses.
+SELECT S.Name,
+       COUNT(E.CourseID) AS TotalCourses
 FROM Student S
-JOIN Enrollment E ON S.StudentID = E.StudentID
+JOIN Enrollment E
+ON S.StudentID = E.StudentID
 GROUP BY S.StudentID, S.Name
 HAVING COUNT(E.CourseID) > 2;
 
-SELECT C.CourseName, COUNT(E.StudentID) AS TotalEnrolled
+-- Q10. List courses in which all students have enrolled.
+SELECT C.CourseName,
+       COUNT(E.StudentID) AS TotalStudents
 FROM Course C
-JOIN Enrollment E ON C.CourseID = E.CourseID
+JOIN Enrollment E
+ON C.CourseID = E.CourseID
 GROUP BY C.CourseID, C.CourseName
 HAVING COUNT(DISTINCT E.StudentID) = (
-    SELECT COUNT(*) FROM Student
-);`}
+    SELECT COUNT(*)
+    FROM Student
+);
+
+-- Q11. Show names and average grades of students
+-- whose average grade is greater than 80.
+SELECT S.Name,
+       AVG(E.Grade) AS AverageGrade
+FROM Student S
+JOIN Enrollment E
+ON S.StudentID = E.StudentID
+GROUP BY S.StudentID, S.Name
+HAVING AVG(E.Grade) > 80;
+`}
 ];
 const list=document.getElementById('filelist'), code=document.getElementById('code');
 let selected=0;
